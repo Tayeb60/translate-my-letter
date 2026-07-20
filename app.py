@@ -6,6 +6,8 @@ import datetime
 from PIL import Image
 import pytesseract
 import pdfplumber
+from fpdf import FPDF
+import tempfile
 
 # Load environment variables
 _ = load_dotenv(find_dotenv())
@@ -80,6 +82,25 @@ def translate_letter(text, target_language):
     )
     return response.choices[0].message.content
 
+# --- NEW: PDF Creation Function ---
+def create_pdf(translated_text, target_language):
+    """Create a PDF from the translated text."""
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Arial", size=12)
+    
+    # Add a title
+    pdf.cell(200, 10, txt=f"Translation of Your Letter ({target_language})", ln=True, align='C')
+    pdf.ln(10)  # Add a line break
+    
+    # Add the translated text
+    pdf.multi_cell(0, 10, txt=translated_text)
+    
+    # Save to a temporary file
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+        pdf.output(tmp_file.name)
+        return tmp_file.name
+
 # --- Streamlit UI ---
 st.set_page_config(page_title="Translate My Letter", page_icon="📄")
 
@@ -113,6 +134,17 @@ if uploaded_file is not None:
                 translation = translate_letter(text, target_language)
                 st.success("Translation complete!")
                 st.markdown(translation)
+
+                # --- NEW: PDF Download Button ---
+                if st.button("📥 Download as PDF"):
+                    pdf_path = create_pdf(translation, target_language)
+                    with open(pdf_path, "rb") as file:
+                        st.download_button(
+                            label="Click here to download your PDF",
+                            data=file,
+                            file_name=f"translation_{target_language}.pdf",
+                            mime="application/pdf"
+                        )
             else:
                 st.error("Could not extract text from the file. Please try again.")
         except Exception as e:
@@ -120,7 +152,17 @@ if uploaded_file is not None:
 else:
     st.info("Please upload a PDF or image file to get started.")
 
-# How it works and feedback request
+# --- Feedback Section ---
+st.markdown("---")
+st.markdown("""
+### 📝 Feedback
+Thank you for using Translate My Letter! Please share your thoughts:
+- Was the translation accurate?
+- Was the explanation clear?
+- What would you improve?
+""")
+
+# --- How It Works (Unchanged) ---
 st.markdown("---")
 st.markdown("""
 ### How It Works
@@ -128,13 +170,4 @@ st.markdown("""
 2. Select your language (French or Arabic).
 3. Get a full translation and simple explanation.
 4. Know exactly what to do next.
-
-### 📝 We Need Your Feedback!
-After using this tool, please take a moment to share your thoughts:
-- Was the translation accurate?
-- Was the explanation clear?
-- Did you understand what to do next?
-- What would you change or improve?
-
-Your feedback is invaluable in helping us improve this tool for everyone.
 """)
