@@ -135,7 +135,6 @@ After using this tool, please take a moment to share your thoughts:
 - Was the explanation clear?
 - Did you understand what to do next?
 - What would you change or improve?
-- Would you pay £10 for this service?
 
 Your feedback is invaluable in helping us improve this tool for everyone.
 """)
