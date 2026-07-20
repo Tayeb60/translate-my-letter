@@ -4,3 +4,4 @@ python-dotenv
 pytesseract
 pdfplumber
 Pillow
+fpdf
