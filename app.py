@@ -37,9 +37,9 @@ def extract_text_from_file(uploaded_file):
         st.error(f"Unsupported file format: {file_extension}. Please upload a PDF or image file.")
         return None
 
-# --- Translation Function ---
+# --- Translation Function (Updated with Two Parts) ---
 def translate_letter(text, target_language):
-    """Translate the letter into the target language and explain what to do."""
+    """Translate the letter and provide a direct translation plus explanation."""
     messages = [
         {
             "role": "system",
@@ -47,24 +47,22 @@ def translate_letter(text, target_language):
             You are a helpful assistant that translates official letters and explains them clearly. Today is {current_date}.
             
             The user is a {target_language} speaker living in the UK. They received an official letter in English. 
-            Your task:
-            1. Translate the letter into {target_language}. Be accurate and use simple language.
-            2. Explain what the letter means in simple terms (in {target_language}).
-            3. Tell the user what they need to do next (in {target_language}).
-            4. If there is a deadline, highlight it clearly.
+            Your task is to provide a response with TWO distinct parts:
             
-            Format your response as:
-            ### Translation
-            [Full translation in {target_language}]
+            1.  **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
+                Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
             
-            ### What This Means
-            [Simple explanation in {target_language}]
+            2.  **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
+                Explain what the letter means in simple terms and tell the user what they need to do next. 
+                If there is a deadline, highlight it clearly. This is the part where you offer your helpful guidance.
             
-            ### What To Do Next
-            [Clear action steps in {target_language}]
+            Format your entire response using these exact headings:
             
-            ### Deadline (if any)
-            [Deadline in {target_language}]
+            ### Direct Translation
+            [Your word-for-word translation goes here]
+            
+            ### What This Means & What To Do
+            [Your explanation, advice, and any deadlines go here]
             """
         },
         {
@@ -120,7 +118,17 @@ if uploaded_file is not None:
 else:
     st.info("Please upload a PDF or image file to get started.")
 
-# How it works and feedback request
+# --- Feedback Section ---
+st.markdown("---")
+st.markdown("""
+### 📝 Feedback
+Thank you for using Translate My Letter! Please share your thoughts:
+- Was the translation accurate?
+- Was the explanation clear?
+- What would you improve?
+""")
+
+# --- How It Works ---
 st.markdown("---")
 st.markdown("""
 ### How It Works
@@ -128,13 +136,4 @@ st.markdown("""
 2. Select your language (French or Arabic).
 3. Get a full translation and simple explanation.
 4. Know exactly what to do next.
-
-### 📝 We Need Your Feedback!
-After using this tool, please take a moment to share your thoughts:
-- Was the translation accurate?
-- Was the explanation clear?
-- Did you understand what to do next?
-- What would you change or improve?
-
-Your feedback is invaluable in helping us improve this tool for everyone.
 """)
