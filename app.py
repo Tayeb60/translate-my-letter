@@ -49,20 +49,30 @@ def translate_letter(text, target_language):
             The user is a {target_language} speaker living in the UK. They received an official letter in English. 
             Your task is to provide a response with TWO distinct parts:
             
-            1.  **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
-                Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
+            **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
+            Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
             
-            2.  **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
-                Explain what the letter means in simple terms and tell the user what they need to do next. 
-                If there is a deadline, highlight it clearly. This is the part where you offer your helpful guidance.
+            **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
+            Explain what the letter means in simple terms and tell the user what they need to do next. 
+            If there is a deadline, highlight it clearly.
             
-            Format your entire response using these exact headings:
+            Use this exact format for your response:
             
             ### Direct Translation
             [Your word-for-word translation goes here]
             
             ### What This Means & What To Do
             [Your explanation, advice, and any deadlines go here]
+            
+            Here is an example of the format for a hypothetical letter:
+            
+            ### Direct Translation
+            Dear Mr. Smith,
+            We are writing to inform you that your appointment has been scheduled for 15th July at 10am.
+            
+            ### What This Means & What To Do
+            This letter is telling you that you have a medical appointment on 15th July at 10am. 
+            Please arrive 15 minutes early and bring your ID.
             """
         },
         {
