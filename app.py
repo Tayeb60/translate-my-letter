@@ -37,22 +37,27 @@ def extract_text_from_file(uploaded_file):
         st.error(f"Unsupported file format: {file_extension}. Please upload a PDF or image file.")
         return None
 
-# --- Function 1: Word-for-Word Translation ---
 def get_word_for_word_translation(text, target_language):
     """Get a literal, word-for-word translation of the letter."""
     messages = [
         {
             "role": "system",
             "content": f"""
-            You are a professional translator. 
-            Your ONLY task is to provide a literal, word-for-word translation of the following English letter into {target_language}.
-            Do NOT add any explanation, advice, or extra text.
-            Just translate every word and sentence exactly as they are.
+            You are a translator. Your ONLY task is to translate the following text into {target_language}.
+            
+            INSTRUCTIONS:
+            - Translate EVERY word and sentence literally.
+            - Do NOT add any explanation, advice, or extra text.
+            - Do NOT change the meaning or tone.
+            - Just translate exactly what is written.
+            
+            OUTPUT FORMAT:
+            Translate the text directly. No headings, no extra text.
             """
         },
         {
             "role": "user",
-            "content": f"Translate this entire letter word-for-word into {target_language}. Do not add anything else:\n\n{text}"
+            "content": f"Translate this text literally into {target_language}. Only give the translation, nothing else:\n\n{text}"
         }
     ]
     
@@ -63,7 +68,6 @@ def get_word_for_word_translation(text, target_language):
     )
     return response.choices[0].message.content
 
-# --- Function 2: Explanation and Advice ---
 def get_explanation_and_advice(text, target_language):
     """Get a clear explanation and advice about the letter."""
     messages = [
@@ -77,12 +81,16 @@ def get_explanation_and_advice(text, target_language):
             Explain what the letter means in simple terms.
             Tell the user what they need to do next.
             If there is a deadline, highlight it clearly.
-            Keep this section separate from the translation.
+            
+            INSTRUCTIONS:
+            - Write in clear, simple {target_language}.
+            - Use bullet points for important steps.
+            - Highlight any deadlines.
             """
         },
         {
             "role": "user",
-            "content": f"Here is the letter. Provide a clear explanation and advice in {target_language}:\n\n{text}"
+            "content": f"Provide a clear explanation and advice about this letter in {target_language}:\n\n{text}"
         }
     ]
     
@@ -92,7 +100,6 @@ def get_explanation_and_advice(text, target_language):
         temperature=0,
     )
     return response.choices[0].message.content
-
 # --- Streamlit UI ---
 st.set_page_config(page_title="Translate My Letter", page_icon="📄")
 
