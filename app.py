@@ -37,54 +37,22 @@ def extract_text_from_file(uploaded_file):
         st.error(f"Unsupported file format: {file_extension}. Please upload a PDF or image file.")
         return None
 
-# --- Translation Function (Updated with Two Parts) ---
-def translate_letter(text, target_language):
-    """Translate the letter and provide a direct translation plus explanation."""
+# --- Function 1: Word-for-Word Translation ---
+def get_word_for_word_translation(text, target_language):
+    """Get a literal, word-for-word translation of the letter."""
     messages = [
         {
             "role": "system",
             "content": f"""
-            You are a professional translator and advisor. Today is {current_date}.
-            
-            The user is a {target_language} speaker in the UK. You must respond with TWO clear sections:
-            
-            SECTION 1: WORD-FOR-WORD TRANSLATION
-            - Translate the ENTIRE letter literally into {target_language}.
-            - Include every word and sentence in the exact order.
-            - Do NOT add ANY explanation or advice here.
-            - DO NOT change the tone or style. Just translate every word.
-            
-            SECTION 2: EXPLANATION & ADVICE
-            - After the translation, provide a clear explanation of what the letter means.
-            - Tell the user what they need to do next.
-            - Highlight any deadlines.
-            - Write this section in simple, clear {target_language}.
-            
-            USE THIS EXACT FORMAT (copy the headings exactly):
-            
-            ### WORD-FOR-WORD TRANSLATION
-            [Your full, literal translation of the entire letter goes here. 
-            Do NOT put anything else in this section.]
-            
-            ### WHAT THIS MEANS & WHAT TO DO
-            [Your helpful explanation and advice goes here.]
-            
-            Here is an example for a simple letter in French:
-            
-            ### WORD-FOR-WORD TRANSLATION
-            Cher Monsieur Martin,
-            Nous vous écrivons pour vous informer que votre demande a été approuvée. 
-            Vous recevrez une confirmation par courrier dans les 5 jours ouvrables.
-            
-            ### WHAT THIS MEANS & WHAT TO DO
-            Cette lettre confirme que votre demande a été acceptée. 
-            Vous devez attendre un courrier de confirmation dans les 5 jours. 
-            Si vous ne le recevez pas, contactez le service client.
+            You are a professional translator. 
+            Your ONLY task is to provide a literal, word-for-word translation of the following English letter into {target_language}.
+            Do NOT add any explanation, advice, or extra text.
+            Just translate every word and sentence exactly as they are.
             """
         },
         {
             "role": "user",
-            "content": f"Here is the letter. Follow the EXACT format shown in the example. Translate every word literally into {target_language}: {text}"
+            "content": f"Translate this entire letter word-for-word into {target_language}. Do not add anything else:\n\n{text}"
         }
     ]
     
@@ -94,6 +62,37 @@ def translate_letter(text, target_language):
         temperature=0,
     )
     return response.choices[0].message.content
+
+# --- Function 2: Explanation and Advice ---
+def get_explanation_and_advice(text, target_language):
+    """Get a clear explanation and advice about the letter."""
+    messages = [
+        {
+            "role": "system",
+            "content": f"""
+            You are a helpful advisor. Today is {current_date}.
+            The user is a {target_language} speaker who has received an official letter in English.
+            
+            Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}.
+            Explain what the letter means in simple terms.
+            Tell the user what they need to do next.
+            If there is a deadline, highlight it clearly.
+            Keep this section separate from the translation.
+            """
+        },
+        {
+            "role": "user",
+            "content": f"Here is the letter. Provide a clear explanation and advice in {target_language}:\n\n{text}"
+        }
+    ]
+    
+    response = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=messages,
+        temperature=0,
+    )
+    return response.choices[0].message.content
+
 # --- Streamlit UI ---
 st.set_page_config(page_title="Translate My Letter", page_icon="📄")
 
@@ -123,10 +122,17 @@ if uploaded_file is not None:
                 with st.expander("Show extracted text"):
                     st.text(text)
                 
-                # Translate the letter
-                translation = translate_letter(text, target_language)
+                # --- Step 1: Get word-for-word translation ---
+                with st.spinner("Getting word-for-word translation..."):
+                    direct_translation = get_word_for_word_translation(text, target_language)
+                
+                # --- Step 2: Get explanation and advice ---
+                with st.spinner("Getting explanation and advice..."):
+                    explanation = get_explanation_and_advice(text, target_language)
+                
                 st.success("Translation complete!")
-                st.markdown(translation)
+                st.markdown(f"### WORD-FOR-WORD TRANSLATION\n{direct_translation}")
+                st.markdown(f"### WHAT THIS MEANS & WHAT TO DO\n{explanation}")
             else:
                 st.error("Could not extract text from the file. Please try again.")
         except Exception as e:
