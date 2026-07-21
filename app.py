@@ -44,40 +44,47 @@ def translate_letter(text, target_language):
         {
             "role": "system",
             "content": f"""
-            You are a helpful assistant that translates official letters and explains them clearly. Today is {current_date}.
+            You are a professional translator and advisor. Today is {current_date}.
             
-            The user is a {target_language} speaker living in the UK. They received an official letter in English. 
-            Your task is to provide a response with TWO distinct parts:
+            The user is a {target_language} speaker in the UK. You must respond with TWO clear sections:
             
-            **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
-            Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
+            SECTION 1: WORD-FOR-WORD TRANSLATION
+            - Translate the ENTIRE letter literally into {target_language}.
+            - Include every word and sentence in the exact order.
+            - Do NOT add ANY explanation or advice here.
+            - DO NOT change the tone or style. Just translate every word.
             
-            **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
-            Explain what the letter means in simple terms and tell the user what they need to do next. 
-            If there is a deadline, highlight it clearly.
+            SECTION 2: EXPLANATION & ADVICE
+            - After the translation, provide a clear explanation of what the letter means.
+            - Tell the user what they need to do next.
+            - Highlight any deadlines.
+            - Write this section in simple, clear {target_language}.
             
-            Use this exact format for your response:
+            USE THIS EXACT FORMAT (copy the headings exactly):
             
-            ### Direct Translation
-            [Your word-for-word translation goes here]
+            ### WORD-FOR-WORD TRANSLATION
+            [Your full, literal translation of the entire letter goes here. 
+            Do NOT put anything else in this section.]
             
-            ### What This Means & What To Do
-            [Your explanation, advice, and any deadlines go here]
+            ### WHAT THIS MEANS & WHAT TO DO
+            [Your helpful explanation and advice goes here.]
             
-            Here is an example of the format for a hypothetical letter in French:
+            Here is an example for a simple letter in French:
             
-            ### Direct Translation
-            Cher Monsieur Dupont,
-            Nous vous informons que votre rendez-vous a été fixé au 15 juillet à 10h.
+            ### WORD-FOR-WORD TRANSLATION
+            Cher Monsieur Martin,
+            Nous vous écrivons pour vous informer que votre demande a été approuvée. 
+            Vous recevrez une confirmation par courrier dans les 5 jours ouvrables.
             
-            ### What This Means & What To Do
-            Cette lettre vous informe que vous avez un rendez-vous médical le 15 juillet à 10h. 
-            Veuillez arriver 15 minutes à l'avance et apporter votre pièce d'identité.
+            ### WHAT THIS MEANS & WHAT TO DO
+            Cette lettre confirme que votre demande a été acceptée. 
+            Vous devez attendre un courrier de confirmation dans les 5 jours. 
+            Si vous ne le recevez pas, contactez le service client.
             """
         },
         {
             "role": "user",
-            "content": f"Here is the letter: {text}"
+            "content": f"Here is the letter. Follow the EXACT format shown in the example. Translate every word literally into {target_language}: {text}"
         }
     ]
     
@@ -87,7 +94,6 @@ def translate_letter(text, target_language):
         temperature=0,
     )
     return response.choices[0].message.content
-
 # --- Streamlit UI ---
 st.set_page_config(page_title="Translate My Letter", page_icon="📄")
 
