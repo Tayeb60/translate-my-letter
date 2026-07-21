@@ -49,12 +49,12 @@ def translate_letter(text, target_language):
             The user is a {target_language} speaker living in the UK. They received an official letter in English. 
             Your task is to provide a response with TWO distinct parts:
             
-            **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
-            Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
+            # **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
+            # Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
             
-            # **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
-            # Explain what the letter means in simple terms and tell the user what they need to do next. 
-            # If there is a deadline, highlight it clearly.
+            **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
+            Explain what the letter means in simple terms and tell the user what they need to do next. 
+            If there is a deadline, highlight it clearly.
             
             Use this exact format for your response:
             
