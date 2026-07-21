@@ -38,55 +38,55 @@ def extract_text_from_file(uploaded_file):
         return None
 
 # --- Translation Function (Updated with Two Parts) ---
-def translate_letter(text, target_language):
-    """Translate the letter and provide a direct translation plus explanation."""
-    messages = [
-        {
-            "role": "system",
-            "content": f"""
-            You are a helpful assistant that translates official letters and explains them clearly. Today is {current_date}.
+# def translate_letter(text, target_language):
+#     """Translate the letter and provide a direct translation plus explanation."""
+#     messages = [
+#         {
+#             "role": "system",
+#             "content": f"""
+#             You are a helpful assistant that translates official letters and explains them clearly. Today is {current_date}.
             
-            The user is a {target_language} speaker living in the UK. They received an official letter in English. 
-            Your task is to provide a response with TWO distinct parts:
+#             The user is a {target_language} speaker living in the UK. They received an official letter in English. 
+#             Your task is to provide a response with TWO distinct parts:
             
-            # **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
-            # Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
+#             # **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
+#             # Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
             
-            # **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
-            # Explain what the letter means in simple terms and tell the user what they need to do next. 
-            # If there is a deadline, highlight it clearly.
+#             # **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
+#             # Explain what the letter means in simple terms and tell the user what they need to do next. 
+#             # If there is a deadline, highlight it clearly.
             
-            Use this exact format for your response:
+#             Use this exact format for your response:
             
-            ### Direct Translation
-            [Your word-for-word translation goes here]
+#             ### Direct Translation
+#             [Your word-for-word translation goes here]
             
-            ### What This Means & What To Do
-            [Your explanation, advice, and any deadlines go here]
+#             ### What This Means & What To Do
+#             [Your explanation, advice, and any deadlines go here]
             
-            Here is an example of the format for a hypothetical letter in French:
+#             Here is an example of the format for a hypothetical letter in French:
             
-            ### Direct Translation
-            Cher Monsieur Dupont,
-            Nous vous informons que votre rendez-vous a été fixé au 15 juillet à 10h.
+#             ### Direct Translation
+#             Cher Monsieur Dupont,
+#             Nous vous informons que votre rendez-vous a été fixé au 15 juillet à 10h.
             
-            ### What This Means & What To Do
-            Cette lettre vous informe que vous avez un rendez-vous médical le 15 juillet à 10h. 
-            Veuillez arriver 15 minutes à l'avance et apporter votre pièce d'identité.
-            """
-        },
-        {
-            "role": "user",
-            "content": f"Here is the letter: {text}"
-        }
-    ]
+#             ### What This Means & What To Do
+#             Cette lettre vous informe que vous avez un rendez-vous médical le 15 juillet à 10h. 
+#             Veuillez arriver 15 minutes à l'avance et apporter votre pièce d'identité.
+#             """
+#         },
+#         {
+#             "role": "user",
+#             "content": f"Here is the letter: {text}"
+#         }
+#     ]
     
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=messages,
-        temperature=0,
-    )
-    return response.choices[0].message.content
+#     response = client.chat.completions.create(
+#         model="deepseek-chat",
+#         messages=messages,
+#         temperature=0,
+#     )
+#     return response.choices[0].message.content
 
 # --- Streamlit UI ---
 st.set_page_config(page_title="Translate My Letter", page_icon="📄")
