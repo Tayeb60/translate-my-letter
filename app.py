@@ -64,15 +64,15 @@ def translate_letter(text, target_language):
             ### What This Means & What To Do
             [Your explanation, advice, and any deadlines go here]
             
-            Here is an example of the format for a hypothetical letter:
+            Here is an example of the format for a hypothetical letter in French:
             
             ### Direct Translation
-            Dear Mr. Smith,
-            We are writing to inform you that your appointment has been scheduled for 15th July at 10am.
+            Cher Monsieur Dupont,
+            Nous vous informons que votre rendez-vous a été fixé au 15 juillet à 10h.
             
             ### What This Means & What To Do
-            This letter is telling you that you have a medical appointment on 15th July at 10am. 
-            Please arrive 15 minutes early and bring your ID.
+            Cette lettre vous informe que vous avez un rendez-vous médical le 15 juillet à 10h. 
+            Veuillez arriver 15 minutes à l'avance et apporter votre pièce d'identité.
             """
         },
         {
