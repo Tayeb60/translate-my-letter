@@ -37,7 +37,7 @@ def extract_text_from_file(uploaded_file):
         st.error(f"Unsupported file format: {file_extension}. Please upload a PDF or image file.")
         return None
 
---- Translation Function (Updated with Two Parts) ---
+# --- Translation Function (Updated with Two Parts) ---
 def translate_letter(text, target_language):
     """Translate the letter and provide a direct translation plus explanation."""
     messages = [
@@ -51,6 +51,7 @@ def translate_letter(text, target_language):
             
             **Part 1: Direct Translation.** Provide a literal, word-for-word translation of the entire letter into {target_language}. 
             Do not add any extra explanation or advice here. Just translate the text as accurately as possible.
+            
             **Part 2: Explanation and Advice.** Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}. 
             Explain what the letter means in simple terms and tell the user what they need to do next. 
             If there is a deadline, highlight it clearly.
