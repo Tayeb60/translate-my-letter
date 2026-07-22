@@ -1,3 +1,7 @@
 .env
 venv/
 stripe_config.py
+.agents/
+.claude/
+.agents/
+.claude/

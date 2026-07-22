@@ -6,6 +6,8 @@ import datetime
 from PIL import Image
 import pytesseract
 import pdfplumber
+from fpdf import FPDF  # <-- New import for PDF generation
+import tempfile       # <-- New import for creating temporary files
 
 # Load environment variables
 _ = load_dotenv(find_dotenv())
@@ -37,54 +39,28 @@ def extract_text_from_file(uploaded_file):
         st.error(f"Unsupported file format: {file_extension}. Please upload a PDF or image file.")
         return None
 
-# --- Translation Function (Updated with Two Parts) ---
-def translate_letter(text, target_language):
-    """Translate the letter and provide a direct translation plus explanation."""
+# --- Function 1: Word-for-Word Translation ---
+def get_word_for_word_translation(text, target_language):
+    """Get a literal, word-for-word translation of the letter."""
     messages = [
         {
             "role": "system",
             "content": f"""
-            You are a professional translator and advisor. Today is {current_date}.
+            You are a translator. Your ONLY task is to translate the following text into {target_language}.
             
-            The user is a {target_language} speaker in the UK. You must respond with TWO clear sections:
+            INSTRUCTIONS:
+            - Translate EVERY word and sentence literally.
+            - Do NOT add any explanation, advice, or extra text.
+            - Do NOT change the meaning or tone.
+            - Just translate exactly what is written.
             
-            SECTION 1: WORD-FOR-WORD TRANSLATION
-            - Translate the ENTIRE letter literally into {target_language}.
-            - Include every word and sentence in the exact order.
-            - Do NOT add ANY explanation or advice here.
-            - DO NOT change the tone or style. Just translate every word.
-            
-            SECTION 2: EXPLANATION & ADVICE
-            - After the translation, provide a clear explanation of what the letter means.
-            - Tell the user what they need to do next.
-            - Highlight any deadlines.
-            - Write this section in simple, clear {target_language}.
-            
-            USE THIS EXACT FORMAT (copy the headings exactly):
-            
-            ### WORD-FOR-WORD TRANSLATION
-            [Your full, literal translation of the entire letter goes here. 
-            Do NOT put anything else in this section.]
-            
-            ### WHAT THIS MEANS & WHAT TO DO
-            [Your helpful explanation and advice goes here.]
-            
-            Here is an example for a simple letter in French:
-            
-            ### WORD-FOR-WORD TRANSLATION
-            Cher Monsieur Martin,
-            Nous vous écrivons pour vous informer que votre demande a été approuvée. 
-            Vous recevrez une confirmation par courrier dans les 5 jours ouvrables.
-            
-            ### WHAT THIS MEANS & WHAT TO DO
-            Cette lettre confirme que votre demande a été acceptée. 
-            Vous devez attendre un courrier de confirmation dans les 5 jours. 
-            Si vous ne le recevez pas, contactez le service client.
+            OUTPUT FORMAT:
+            Translate the text directly. No headings, no extra text.
             """
         },
         {
             "role": "user",
-            "content": f"Here is the letter. Follow the EXACT format shown in the example. Translate every word literally into {target_language}: {text}"
+            "content": f"Translate this text literally into {target_language}. Only give the translation, nothing else:\n\n{text}"
         }
     ]
     
@@ -94,6 +70,73 @@ def translate_letter(text, target_language):
         temperature=0,
     )
     return response.choices[0].message.content
+
+# --- Function 2: Explanation and Advice ---
+def get_explanation_and_advice(text, target_language):
+    """Get a clear explanation and advice about the letter."""
+    messages = [
+        {
+            "role": "system",
+            "content": f"""
+            You are a helpful advisor. Today is {current_date}.
+            The user is a {target_language} speaker who has received an official letter in English.
+            
+            Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}.
+            Explain what the letter means in simple terms.
+            Tell the user what they need to do next.
+            If there is a deadline, highlight it clearly.
+            """
+        },
+        {
+            "role": "user",
+            "content": f"Provide a clear explanation and advice about this letter in {target_language}:\n\n{text}"
+        }
+    ]
+    
+    response = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=messages,
+        temperature=0,
+    )
+    return response.choices[0].message.content
+
+# --- NEW: PDF Creation Function ---
+def create_pdf(direct_translation, explanation, target_language):
+    """Create a professional PDF containing the translation and explanation."""
+    pdf = FPDF()
+    pdf.add_page()
+    
+    # Use a standard Unicode font (Helvetica is safe for French and Arabic)
+    pdf.set_font("Helvetica", size=12)
+    
+    # Add a title
+    pdf.set_font("Helvetica", style='B', size=16)
+    pdf.cell(200, 10, txt="Translate My Letter - Official Document Translation", ln=True, align='C')
+    pdf.ln(10)
+    
+    # Add date
+    pdf.set_font("Helvetica", size=10)
+    pdf.cell(200, 10, txt=f"Date: {datetime.datetime.now().strftime('%d %B %Y')}", ln=True, align='R')
+    pdf.ln(10)
+    
+    # Add the Word-for-Word Translation section
+    pdf.set_font("Helvetica", style='B', size=14)
+    pdf.cell(200, 10, txt=f"Word-for-Word Translation ({target_language})", ln=True)
+    pdf.set_font("Helvetica", size=12)
+    pdf.multi_cell(0, 10, txt=direct_translation)
+    pdf.ln(10)
+    
+    # Add the Explanation and Advice section
+    pdf.set_font("Helvetica", style='B', size=14)
+    pdf.cell(200, 10, txt=f"What This Means & What To Do ({target_language})", ln=True)
+    pdf.set_font("Helvetica", size=12)
+    pdf.multi_cell(0, 10, txt=explanation)
+    
+    # Save to a temporary file
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+        pdf.output(tmp_file.name)
+        return tmp_file.name
+
 # --- Streamlit UI ---
 st.set_page_config(page_title="Translate My Letter", page_icon="📄")
 
@@ -123,10 +166,36 @@ if uploaded_file is not None:
                 with st.expander("Show extracted text"):
                     st.text(text)
                 
-                # Translate the letter
-                translation = translate_letter(text, target_language)
+                # --- Step 1: Get word-for-word translation ---
+                with st.spinner("Getting word-for-word translation..."):
+                    direct_translation = get_word_for_word_translation(text, target_language)
+                
+                # --- Step 2: Get explanation and advice ---
+                with st.spinner("Getting explanation and advice..."):
+                    explanation = get_explanation_and_advice(text, target_language)
+                
                 st.success("Translation complete!")
-                st.markdown(translation)
+                
+                # Display the results with clear separation
+                st.markdown("---")
+                st.markdown("### 📝 WORD-FOR-WORD TRANSLATION")
+                st.markdown(direct_translation)
+
+                st.markdown("---")
+                st.markdown("### 💡 WHAT THIS MEANS & WHAT TO DO")
+                st.markdown(explanation)
+                st.markdown("---")
+
+                # --- NEW: Download PDF Button ---
+                if st.button("📥 Download as PDF"):
+                    pdf_path = create_pdf(direct_translation, explanation, target_language)
+                    with open(pdf_path, "rb") as file:
+                        st.download_button(
+                            label="Click here to download your PDF",
+                            data=file,
+                            file_name=f"translation_{target_language}_{datetime.datetime.now().strftime('%Y%m%d')}.pdf",
+                            mime="application/pdf"
+                        )
             else:
                 st.error("Could not extract text from the file. Please try again.")
         except Exception as e:
