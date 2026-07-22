@@ -138,22 +138,36 @@ def create_pdf(direct_translation, explanation, target_language):
         return tmp_file.name
 
 # --- Streamlit UI ---
-st.set_page_config(page_title="Translate My Letter", page_icon="📄")
-
-st.title("📄 Translate My Letter")
-st.write("Upload a letter, and get it translated and explained in your language.")
-
-# Language selection
-target_language = st.selectbox(
-    "Select your language:",
-    ["French", "Arabic"]
+st.set_page_config(
+    page_title="Translate My Letter - Official Document Translation",
+    page_icon="📄",
+    layout="centered",
+    initial_sidebar_state="collapsed"
 )
 
-# File upload
-uploaded_file = st.file_uploader(
-    "Upload your letter (PDF or photo):",
-    type=['pdf', 'jpg', 'jpeg', 'png']
-)
+# --- NEW: Introduction Section (Your Landing Page) ---
+st.markdown("""
+# 📄 Translate My Letter
+### Upload your official UK letter and get a **word-for-word translation** and a **clear explanation** in French or Arabic.
+**Trusted by French and Arabic speakers in the UK.**  
+**Free to use.** Your document stays private.
+""")
+
+# --- Language Selection and File Upload ---
+st.write("---")  # A visual separator
+
+col1, col2 = st.columns([1, 1])
+with col1:
+    target_language = st.selectbox(
+        "Select your language:",
+        ["French", "Arabic"]
+    )
+
+with col2:
+    uploaded_file = st.file_uploader(
+        "Upload your letter (PDF or photo):",
+        type=['pdf', 'jpg', 'jpeg', 'png']
+    )
 
 # Process the uploaded file
 if uploaded_file is not None:
@@ -211,14 +225,4 @@ Thank you for using Translate My Letter! Please share your thoughts:
 - Was the translation accurate?
 - Was the explanation clear?
 - What would you improve?
-""")
-
-# --- How It Works ---
-st.markdown("---")
-st.markdown("""
-### How It Works
-1. Upload a photo or PDF of your letter.
-2. Select your language (French or Arabic).
-3. Get a full translation and simple explanation.
-4. Know exactly what to do next.
 """)
