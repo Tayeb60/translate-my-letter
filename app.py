@@ -39,52 +39,47 @@ def extract_text_from_file(uploaded_file):
         st.error(f"Unsupported file format: {file_extension}. Please upload a PDF or image file.")
         return None
 
-# --- Function 1: Word-for-Word Translation ---
-def get_word_for_word_translation(text, target_language):
-    """Get a literal, word-for-word translation of the letter."""
+# --- Translation Function (Updated with Two Parts) ---
+def translate_letter(text, target_language):
+    """Translate the letter and provide a direct translation plus explanation."""
     messages = [
         {
             "role": "system",
             "content": f"""
             You are a translator. Your ONLY task is to translate the following text into {target_language}.
             
-            INSTRUCTIONS:
-            - Translate EVERY word and sentence literally.
-            - Do NOT add any explanation, advice, or extra text.
-            - Do NOT change the meaning or tone.
-            - Just translate exactly what is written.
+            SECTION 1: WORD-FOR-WORD TRANSLATION
+            - Translate the ENTIRE letter literally into {target_language}.
+            - Include every word and sentence in the exact order.
+            - Do NOT add ANY explanation or advice here.
+            - DO NOT change the tone or style. Just translate every word.
             
-            OUTPUT FORMAT:
-            Translate the text directly. No headings, no extra text.
-            """
-        },
-        {
-            "role": "user",
-            "content": f"Translate this text literally into {target_language}. Only give the translation, nothing else:\n\n{text}"
-        }
-    ]
-    
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=messages,
-        temperature=0,
-    )
-    return response.choices[0].message.content
-
-# --- Function 2: Explanation and Advice ---
-def get_explanation_and_advice(text, target_language):
-    """Get a clear explanation and advice about the letter."""
-    messages = [
-        {
-            "role": "system",
-            "content": f"""
-            You are a helpful advisor. Today is {current_date}.
-            The user is a {target_language} speaker who has received an official letter in English.
+            SECTION 2: EXPLANATION & ADVICE
+            - After the translation, provide a clear explanation of what the letter means.
+            - Tell the user what they need to do next.
+            - Highlight any deadlines.
+            - Write this section in simple, clear {target_language}.
             
-            Based on the content of the letter, provide a helpful explanation and clear advice in {target_language}.
-            Explain what the letter means in simple terms.
-            Tell the user what they need to do next.
-            If there is a deadline, highlight it clearly.
+            USE THIS EXACT FORMAT (copy the headings exactly):
+            
+            ### WORD-FOR-WORD TRANSLATION
+            [Your full, literal translation of the entire letter goes here. 
+            Do NOT put anything else in this section.]
+            
+            ### WHAT THIS MEANS & WHAT TO DO
+            [Your helpful explanation and advice goes here.]
+            
+            Here is an example for a simple letter in French:
+            
+            ### WORD-FOR-WORD TRANSLATION
+            Cher Monsieur Martin,
+            Nous vous écrivons pour vous informer que votre demande a été approuvée. 
+            Vous recevrez une confirmation par courrier dans les 5 jours ouvrables.
+            
+            ### WHAT THIS MEANS & WHAT TO DO
+            Cette lettre confirme que votre demande a été acceptée. 
+            Vous devez attendre un courrier de confirmation dans les 5 jours. 
+            Si vous ne le recevez pas, contactez le service client.
             """
         },
         {
@@ -175,27 +170,7 @@ if uploaded_file is not None:
                     explanation = get_explanation_and_advice(text, target_language)
                 
                 st.success("Translation complete!")
-                
-                # Display the results with clear separation
-                st.markdown("---")
-                st.markdown("### 📝 WORD-FOR-WORD TRANSLATION")
-                st.markdown(direct_translation)
-
-                st.markdown("---")
-                st.markdown("### 💡 WHAT THIS MEANS & WHAT TO DO")
-                st.markdown(explanation)
-                st.markdown("---")
-
-                # --- NEW: Download PDF Button ---
-                if st.button("📥 Download as PDF"):
-                    pdf_path = create_pdf(direct_translation, explanation, target_language)
-                    with open(pdf_path, "rb") as file:
-                        st.download_button(
-                            label="Click here to download your PDF",
-                            data=file,
-                            file_name=f"translation_{target_language}_{datetime.datetime.now().strftime('%Y%m%d')}.pdf",
-                            mime="application/pdf"
-                        )
+                st.markdown(translation)
             else:
                 st.error("Could not extract text from the file. Please try again.")
         except Exception as e:
